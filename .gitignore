@@ -35,3 +35,7 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # App data
 /data
+
+# Build
+public/datastar.js
+public/polyfill.js

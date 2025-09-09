@@ -1,8 +1,11 @@
 import type { SerializedAccount } from "applesauce-accounts";
 import fs from "fs/promises";
-import { nanoid } from "nanoid";
 import { BehaviorSubject, map, Observable, skip } from "rxjs";
 import { DEFAULT_LOOKUP_RELAYS } from "../const";
+import { DATA_PATH } from "../env";
+
+// Ensure the data path exists
+fs.mkdir(DATA_PATH, { recursive: true });
 
 export type AppConfig = {
   /** The hex pubkey of the user */
@@ -20,7 +23,7 @@ const config$ = new BehaviorSubject<AppConfig>({
   account: undefined,
 });
 
-const CONFIG_PATH = Bun.env.CONFIG ?? "data/config.json";
+const CONFIG_PATH = `${DATA_PATH}/config.json`;
 
 let loaded = false;
 
