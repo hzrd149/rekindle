@@ -46,6 +46,8 @@ To read the clients signals on the server side, call the `await ServerSentEventG
 To update the client from the server side, call the `ServerSentEventGenerator.stream(async (stream) => {})` function.
 The callback will receive a stream interface with SSE operations.
 
+When patching elements from the user its not always necessary to set the `selector` or the `patchMode` fields as long as the element being updated has a unique id.
+
 ### Navigation Gotcha
 
 **DON'T use SSE executeScript for navigation** - it's unreliable across environments:

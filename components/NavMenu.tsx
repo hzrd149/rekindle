@@ -82,12 +82,14 @@ const styles = css`
 `;
 
 interface NavMenuProps {
+  id?: string;
   children: JSX.Element;
   showSignOut?: boolean;
   onSignOut?: () => void;
 }
 
 export function NavMenu({
+  id,
   children,
   showSignOut = false,
   onSignOut,
@@ -95,7 +97,7 @@ export function NavMenu({
   return (
     <>
       {styles}
-      <div class="kindle-nav-menu">
+      <div class="kindle-nav-menu" id={id}>
         <ul class="kindle-nav-list">{children}</ul>
         {showSignOut && (
           <div class="kindle-nav-signout">

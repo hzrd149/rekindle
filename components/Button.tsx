@@ -76,7 +76,7 @@ export default function Button({
   const variantClass = variant === "primary" ? "kindle-button-primary" : "";
   const classes = `${baseClass} ${variantClass} ${className}`.trim();
 
-  const loadingElement = loading ? (
+  const loadingElement: JSX.Element = loading ? (
     typeof loading === "string" ? (
       <span class="kindle-loading" data-show={loading}>
         ⟳{" "}
@@ -84,7 +84,9 @@ export default function Button({
     ) : (
       <span class="kindle-loading show">⟳ </span>
     )
-  ) : null;
+  ) : (
+    <></>
+  );
 
   const content = (
     <>

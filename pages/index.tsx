@@ -1,15 +1,15 @@
 import Document from "../components/Document";
-import { ArticlesIcon, UserIcon } from "../components/icons";
-import { NavMenu, NavItem } from "../components/NavMenu";
-import { mutations, page, type InferAnchors } from "../helpers/mutations";
+import { ArticlesIcon, SettingsIcon, UserIcon } from "../components/icons";
+import { NavItem, NavMenu } from "../components/NavMenu";
+import { createMutations, page } from "../helpers/mutations";
 import { getConfig, updateConfig } from "../services/config";
 
-const homeMutations = mutations({
+const homeMutations = createMutations({
   signOut: async (stream) => {
     try {
       // Clear the account from config
       updateConfig({ account: undefined });
-      // Navigate to home to refresh the nav menu
+      // Navigate to home to refresh the page
       stream.executeScript("window.location.href = '/'");
     } catch (error) {
       console.error("Sign out error:", error);
@@ -18,30 +18,39 @@ const homeMutations = mutations({
   },
 });
 
-function NavigationMenu({
-  mutations,
-  hasAccount,
-}: {
-  mutations: InferAnchors<typeof homeMutations>;
-  hasAccount: boolean;
-}) {
+function NavigationMenu() {
+  const config = getConfig();
+  const hasAccount = !!config.account;
+
   return (
-    <NavMenu showSignOut={hasAccount} onSignOut={() => mutations.signOut()}>
-      {!hasAccount ? (
+    <NavMenu
+      id="home-nav-menu"
+      showSignOut={hasAccount}
+      onSignOut={() => homeMutations.anchors.signOut()}
+    >
+      <>
+        {!hasAccount ? (
+          <NavItem
+            href="/signin"
+            icon={<UserIcon />}
+            title="Sign In"
+            description="sign in to start"
+          />
+        ) : (
+          <NavItem
+            href="/articles"
+            icon={<ArticlesIcon />}
+            title="Articles"
+            description="read nostr articles from contacts"
+          />
+        )}
         <NavItem
-          href="/signin"
-          icon={<UserIcon />}
-          title="Sign In"
-          description="sign in to start"
+          href="/settings"
+          icon={<SettingsIcon />}
+          title="Settings"
+          description="configure lookup relays"
         />
-      ) : (
-        <NavItem
-          href="/articles"
-          icon={<ArticlesIcon />}
-          title="Articles"
-          description="read nostr articles from contacts"
-        />
-      )}
+      </>
     </NavMenu>
   );
 }
@@ -52,7 +61,7 @@ const home = page(({ req, mutations }) => {
 
   return (
     <Document title="reKindle - Home">
-      <NavigationMenu mutations={mutations} hasAccount={hasAccount} />
+      <NavigationMenu />
     </Document>
   );
 }, homeMutations);

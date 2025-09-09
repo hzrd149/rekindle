@@ -1,12 +1,12 @@
 import { NostrConnectAccount } from "applesauce-accounts/accounts";
 import { NostrConnectSigner } from "applesauce-signers";
-import Document from "../components/Document";
 import BottomNav from "../components/BottomNav";
+import Document from "../components/Document";
 import { DEFAULT_SIGNER_RELAY, SIGNER_PERMISSIONS } from "../const";
-import { mutations, page, type InferAnchors } from "../helpers/mutations";
+import { css } from "../helpers/css";
+import { createMutations, page } from "../helpers/mutations";
 import { getConfig, updateConfig } from "../services/config";
 import { pool } from "../services/nostr";
-import { css } from "../helpers/css";
 
 let abortSigner: AbortController | null = null;
 let newSigner: NostrConnectSigner | null = null;
@@ -59,7 +59,7 @@ function getNewSigner() {
   return newSigner;
 }
 
-const signinMutations = mutations({
+const signinMutations = createMutations({
   connectQR: async (stream) => {
     try {
       const signer = getNewSigner();
@@ -243,11 +243,7 @@ function StatusMessages() {
   );
 }
 
-function SetupPage({
-  mutations,
-}: {
-  mutations: InferAnchors<typeof signinMutations>;
-}) {
+function SetupPage() {
   let signer = getNewSigner();
 
   return (
@@ -256,12 +252,15 @@ function SetupPage({
       <QRCodeSection signer={signer} />
 
       {/* Auto-connect on load */}
-      <div data-on-load={mutations.connectQR()} style="display: none;"></div>
+      <div
+        data-on-load={signinMutations.anchors.connectQR()}
+        style="display: none;"
+      ></div>
     </>
   );
 }
 
-const signin = page(({ req, mutations }) => {
+const signin = page(({ req }) => {
   const config = getConfig();
   const hasAccount = !!config.account;
 
@@ -282,7 +281,7 @@ const signin = page(({ req, mutations }) => {
         <div class="kindle-header">
           <h1 class="kindle-title">Nostr Connect</h1>
         </div>
-        <SetupPage mutations={mutations} />
+        <SetupPage />
         <BottomNav>
           <>
             <div></div> {/* Spacer for centering */}

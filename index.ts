@@ -3,6 +3,7 @@ import path from "path";
 
 import homeRoutes from "./pages/index";
 import signinRoutes from "./pages/signin";
+import settingsRoutes from "./pages/settings";
 
 const server = serve({
   hostname: process.env.HOST || process.env.HOSTNAME || "127.0.0.1",
@@ -10,6 +11,7 @@ const server = serve({
   routes: {
     ...homeRoutes,
     ...signinRoutes,
+    ...settingsRoutes,
 
     "/errors.js": Bun.file("public/errors.js"),
     "/polyfill.js": Bun.file("public/polyfill.js"),

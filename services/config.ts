@@ -14,11 +14,11 @@ export type AppConfig = {
   lookupRelays: string[];
 
   /** The default relays to use for the app */
-  appRelays: string[];
+  extraRelays: string[];
 };
 
 const config$ = new BehaviorSubject<AppConfig>({
-  appRelays: [],
+  extraRelays: [],
   lookupRelays: DEFAULT_LOOKUP_RELAYS,
   account: undefined,
 });
