@@ -1,9 +1,10 @@
-import BottomNav from "../components/BottomNav";
+import BottomNav from "../components/Navbar";
 import Button from "../components/Button";
 import Document from "../components/Document";
 import { css } from "../helpers/css";
 import { createMutations, page } from "../helpers/mutations";
 import { getConfig, updateConfig } from "../services/config";
+import Navbar from "../components/Navbar";
 
 const settingsMutations = createMutations({
   addRelay: async (stream, { relayUrl }) => {
@@ -250,9 +251,7 @@ const settings = page(({ req }) => {
     <Document title="reKindle - Settings">
       <>
         {pageStyles}
-        <div class="header">
-          <h1 class="title">Settings</h1>
-        </div>
+        <Navbar title="Settings" back="/" />
 
         <div class="sections">
           <div class="section">
@@ -265,15 +264,6 @@ const settings = page(({ req }) => {
             <AddRelayForm />
           </div>
         </div>
-
-        <BottomNav>
-          <>
-            <div></div> {/* Spacer for centering */}
-            <a href="/" class="nav-button">
-              Back to Home
-            </a>
-          </>
-        </BottomNav>
       </>
     </Document>
   );

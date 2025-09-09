@@ -1,12 +1,13 @@
 import { NostrConnectAccount } from "applesauce-accounts/accounts";
 import { NostrConnectSigner } from "applesauce-signers";
-import BottomNav from "../components/BottomNav";
+import BottomNav from "../components/Navbar";
 import Document from "../components/Document";
 import { DEFAULT_SIGNER_RELAY, SIGNER_PERMISSIONS } from "../const";
 import { css } from "../helpers/css";
 import { createMutations, page } from "../helpers/mutations";
 import { getConfig, updateConfig } from "../services/config";
 import { pool } from "../services/nostr";
+import Navbar from "../components/Navbar";
 
 let abortSigner: AbortController | null = null;
 let newSigner: NostrConnectSigner | null = null;
@@ -278,18 +279,8 @@ const signin = page(({ req }) => {
     <Document title="reKindle - Sign In">
       <>
         {pageStyles}
-        <div class="kindle-header">
-          <h1 class="kindle-title">Nostr Connect</h1>
-        </div>
+        <Navbar title="Signin" back="/" />
         <SetupPage />
-        <BottomNav>
-          <>
-            <div></div> {/* Spacer for centering */}
-            <a href="/" class="kindle-nav-button">
-              Back to Home
-            </a>
-          </>
-        </BottomNav>
       </>
     </Document>
   );
