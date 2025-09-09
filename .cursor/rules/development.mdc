@@ -1,0 +1,7 @@
+---
+description: Development rules
+globs:
+alwaysApply: true
+---
+
+Do not try to run the development server to test if code is working. instead use `tsc` to check for type errors.

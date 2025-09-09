@@ -1,0 +1,26 @@
+{
+  "name": "rekindle-nostr",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "scan": "xss-scan",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@kitajs/ts-html-plugin": "^4.1.2",
+    "@types/bun": "latest",
+    "prettier": "^3.6.2"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@kitajs/html": "^4.2.9",
+    "@starfederation/datastar-sdk": "^1.0.0-RC.1",
+    "applesauce-content": "^3.1.0",
+    "applesauce-core": "^3.1.0",
+    "applesauce-relay": "^3.1.0",
+    "applesauce-signers": "^3.1.0"
+  }
+}
