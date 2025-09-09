@@ -15,7 +15,7 @@ export default function Document({ title, children }: DocumentProps) {
 
       <script src="/errors.js"></script>
       <script src="/polyfill.js"></script>
-      <script defer async src="/datastar.js" />
+      <script defer async type="module" src="/datastar.js" />
     </html>
   );
 }

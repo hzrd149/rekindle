@@ -9,8 +9,8 @@
     "scan": "xss-scan",
     "format": "prettier --write .",
     "build": "bun run build:datastar && bun run build:polyfill",
-    "build:datastar": "mkdir -p public && babel --config-file=./babel.config.json node_modules/@starfederation/datastar/dist/datastar.js --out-file public/datastar.js",
-    "build:polyfill": "bun build ./polyfill.js --outfile public/polyfill.js"
+    "build:datastar": "mkdir -p public && babel --config-file=./babel.config.json client/datastar.js --out-file public/datastar.js",
+    "build:polyfill": "bun build ./client/polyfill.js --outfile public/polyfill.js"
   },
   "devDependencies": {
     "@babel/cli": "^7.28.3",
@@ -26,7 +26,6 @@
   },
   "dependencies": {
     "@kitajs/html": "^4.2.9",
-    "@starfederation/datastar": "^1.0.0-beta.11",
     "@starfederation/datastar-sdk": "^1.0.0-RC.1",
     "applesauce-accounts": "^3.1.0",
     "applesauce-content": "^3.1.0",
@@ -34,5 +33,6 @@
     "applesauce-loaders": "^3.1.0",
     "applesauce-relay": "^3.1.0",
     "applesauce-signers": "^3.1.0"
-  }
+  },
+  "packageManager": "pnpm@9.15.6+sha512.139cab068fdf0b751268179ac5f909b5be72afb4a75c513d1905d151befc8977b593d3cf8671ed83d4d6637c5c94b98ffbce108125de4a5a27a31233601a99de"
 }

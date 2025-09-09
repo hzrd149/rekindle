@@ -1,18 +1,21 @@
 import Document from "../components/Document";
 import { mutations, page, type InferAnchors } from "../helpers/mutations";
-import { getConfig } from "../services/config";
+import { getConfig, updateConfig } from "../services/config";
 
 const homeMutations = mutations({
+  welcome: async (stream) => {
+    stream.patchElements(
+      await (
+        <span id="welcome" class="kindle-welcome-title">
+          Hello world!
+        </span>
+      ),
+    );
+  },
   signOut: async (stream) => {
     try {
       // Clear the account from config
-      const { updateConfig } = await import("../services/config");
       updateConfig({ account: undefined });
-
-      // Navigate to signin page
-      stream.executeScript("window.location.href = '/signin'");
-
-      return { success: true };
     } catch (error) {
       console.error("Sign out error:", error);
       throw error;
@@ -65,7 +68,11 @@ function Layout({ title, children }: { title: string; children: JSX.Element }) {
   );
 }
 
-function WelcomeContent() {
+function WelcomeContent({
+  mutations,
+}: {
+  mutations: InferAnchors<typeof homeMutations>;
+}) {
   return (
     <>
       <style>{`
@@ -93,7 +100,13 @@ function WelcomeContent() {
         }
       `}</style>
       <div class="kindle-welcome">
-        <div class="kindle-welcome-title">Welcome to reKindle</div>
+        <div
+          id="welcome"
+          class="kindle-welcome-title"
+          data-on-click={mutations.welcome()}
+        >
+          Welcome to reKindle
+        </div>
         <div class="kindle-welcome-text">
           Your Nostr-powered reading companion
         </div>
@@ -238,7 +251,7 @@ const home = page(({ req, mutations }) => {
     <Document title="reKindle - Home">
       <Layout title="reKindle">
         <div id="content">
-          <WelcomeContent />
+          <WelcomeContent mutations={mutations} />
           <FloatingNavbar
             hasAccount={hasAccount}
             pubkey={pubkey}
