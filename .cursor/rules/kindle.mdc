@@ -1,0 +1,13 @@
+---
+description: Kindle rules
+globs: "*.tsx, *.html, *.css, *.jsx"
+alwaysApply: true
+---
+
+We are building a single HTML app that is compatible with old kindle browsers. That means that some css features will not be supported.
+
+## CSS
+
+- Don't use `gap` for spacing.
+- Don't create complicated layouts with multiple nested divs. its better to use the native scroll in the <body>
+- Nothing should scroll horizontally, thats terrible on kindle.

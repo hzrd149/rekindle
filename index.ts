@@ -1,4 +1,5 @@
 import { serve } from "bun";
+import path from "path";
 
 import homeRoutes from "./pages/index";
 import signinRoutes from "./pages/signin";
