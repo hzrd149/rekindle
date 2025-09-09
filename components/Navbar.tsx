@@ -12,7 +12,7 @@ const styles = css`
     left: 0;
     right: 0;
     background-color: white;
-    border-bottom: 1px solid black;
+    border-bottom: 1px solid #777;
     padding: 5px 15px;
     z-index: 100;
   }
@@ -29,7 +29,7 @@ const styles = css`
     width: 40px;
     height: 40px;
     background-color: white;
-    color: black;
+    color: #777;
     text-align: center;
     line-height: 40px;
     display: block;
