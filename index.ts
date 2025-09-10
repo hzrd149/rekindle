@@ -1,10 +1,9 @@
 import { serve } from "bun";
-import path from "path";
 
-import homeRoutes from "./pages/index";
-import signinRoutes from "./pages/signin";
-import settingsRoutes from "./pages/settings";
 import articlesRoutes from "./pages/articles";
+import homeRoutes from "./pages/index";
+import settingsRoutes from "./pages/settings";
+import signinRoutes from "./pages/signin";
 
 const server = serve({
   hostname: process.env.HOST || process.env.HOSTNAME || "127.0.0.1",

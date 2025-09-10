@@ -28,11 +28,9 @@ const settingsMutations = createMutations({
       updateConfig({ lookupRelays: updatedRelays });
 
       // Re-render the relay list component
-      stream.patchElements(await RelayList({ relays: updatedRelays }));
+      stream.patchElements(await (<RelayList relays={updatedRelays} />));
 
-      // Clear the input field by re-rendering the form
-      stream.patchElements(await AddRelayForm());
-
+      // Clear the input field
       stream.patchSignals(JSON.stringify({ relayUrl: "" }));
     } catch (error) {
       console.error("Add relay error:", error);
@@ -40,7 +38,7 @@ const settingsMutations = createMutations({
         error instanceof Error ? error.message : "Unknown error";
 
       // Show error by re-rendering the form with error
-      stream.patchElements(await AddRelayForm({ error: errorMessage }));
+      stream.patchElements(await (<AddRelayForm error={errorMessage} />));
     }
   },
 
@@ -54,7 +52,7 @@ const settingsMutations = createMutations({
       updateConfig({ lookupRelays: updatedRelays });
 
       // Re-render the relay list component
-      stream.patchElements(await RelayList({ relays: updatedRelays }));
+      stream.patchElements(await (<RelayList relays={updatedRelays} />));
     } catch (error) {
       console.error("Remove relay error:", error);
       throw error;
@@ -254,15 +252,10 @@ const settings = page(({ req }) => {
         <Navbar title="Settings" back="/" />
 
         <div class="sections">
-          <div class="section">
-            <h2 class="section-title">Lookup Relays</h2>
-            <RelayList relays={lookupRelays} />
-          </div>
+          <h2 class="section-title">Lookup Relays</h2>
+          <RelayList relays={lookupRelays} />
 
-          <div class="section">
-            <h2 class="section-title">Add New Relay</h2>
-            <AddRelayForm />
-          </div>
+          <AddRelayForm />
         </div>
       </>
     </Document>

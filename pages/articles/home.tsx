@@ -1,15 +1,25 @@
-import type { NostrEvent } from "nostr-tools";
-import { map, switchMap } from "rxjs";
+import { kinds, type NostrEvent } from "nostr-tools";
+import { nip19 } from "nostr-tools";
+import {
+  firstValueFrom,
+  mergeWith,
+  NEVER,
+  of,
+  switchMap,
+  throttleTime,
+} from "rxjs";
 // Extract article data manually since specific helper functions may not be available
 
-import Document from "../components/Document";
-import Navbar from "../components/Navbar";
-import { css } from "../helpers/css";
-import { createMutations, page } from "../helpers/mutations";
-import { shareAndHold } from "../helpers/operators";
-import { getConfig } from "../services/config";
-import { contacts$ } from "../services/models";
+import { mapEventsToStore, mapEventsToTimeline } from "applesauce-core";
 import { getArticleSummary, getArticleTitle } from "applesauce-core/helpers";
+import Document from "../../components/Document";
+import Navbar from "../../components/Navbar";
+import { css } from "../../helpers/css";
+import { createMutations, page } from "../../helpers/mutations";
+import { shareAndHold } from "../../helpers/operators";
+import { getConfig } from "../../services/config";
+import { contacts$ } from "../../services/models";
+import { eventStore, pool } from "../../services/nostr";
 
 const articleStyles = css`
   .articles-container {
@@ -108,22 +118,19 @@ const articleStyles = css`
 const articles$ = contacts$.pipe(
   switchMap((contacts) => {
     const config = getConfig();
-    const contactPubkeys = contacts.map((c) => c.pubkey);
+    const pubkeys = contacts.map((c) => c.pubkey);
 
-    if (contactPubkeys.length === 0) {
-      return Promise.resolve([]);
-    }
+    if (pubkeys.length === 0) return of([]);
 
-    // For now, return empty array - we'll implement proper querying later
-    // TODO: Implement proper NIP-23 event querying using applesauce-core
-    return Promise.resolve([]);
+    return pool
+      .request(config.extraRelays, {
+        kinds: [kinds.LongFormArticle],
+        authors: pubkeys,
+      })
+      .pipe(mapEventsToStore(eventStore), mapEventsToTimeline());
   }),
-  map((events: NostrEvent[]) => {
-    // Sort by created_at (most recent first)
-    return events.sort(
-      (a: NostrEvent, b: NostrEvent) => b.created_at - a.created_at,
-    );
-  }),
+  throttleTime(1000),
+  mergeWith(NEVER),
   shareAndHold(),
 );
 
@@ -159,9 +166,18 @@ function ArticleCard({ event }: { event: NostrEvent }) {
     ? formatDate(publishedAt)
     : formatDate(event.created_at);
 
+  // Create naddr for addressable events (long-form articles)
+  const identifier = event.tags.find((t: string[]) => t[0] === "d")?.[1] || "";
+  const naddr = nip19.naddrEncode({
+    identifier,
+    pubkey: event.pubkey,
+    kind: event.kind,
+    relays: [], // Could add relays here if needed
+  });
+
   return (
     <li class="article-card">
-      <a href={`/article/${event.id}`} class="article-link">
+      <a href={`/articles/${naddr}`} class="article-link">
         <div class="article-header">
           <h3 class="article-title" safe>
             {title}
@@ -197,7 +213,7 @@ function ArticleCard({ event }: { event: NostrEvent }) {
 function ArticlesList({ events }: { events: NostrEvent[] }) {
   if (events.length === 0) {
     return (
-      <div class="no-articles">
+      <div id="articles" class="no-articles">
         <p>No articles found from your contacts.</p>
         <p>
           Make sure you're following some people who publish long-form content!
@@ -207,7 +223,7 @@ function ArticlesList({ events }: { events: NostrEvent[] }) {
   }
 
   return (
-    <ul class="articles-list">
+    <ul id="articles" class="articles-list">
       {events.map((event) => (
         <ArticleCard event={event} />
       ))}
@@ -218,31 +234,22 @@ function ArticlesList({ events }: { events: NostrEvent[] }) {
 const articlesMutations = createMutations({
   loadArticles: async (stream) => {
     try {
-      const articles = await new Promise<NostrEvent[]>((resolve, reject) => {
-        const subscription = articles$.subscribe({
-          next: (events) => resolve(events),
-          error: (error) => reject(error),
-        });
+      const articles = await firstValueFrom(articles$);
 
-        // Clean up subscription after getting data
-        setTimeout(() => subscription.unsubscribe(), 5000);
-      });
-
-      const articlesListHtml = await (<ArticlesList events={articles} />);
-      stream.patchElements(articlesListHtml, { selector: "#articles-content" });
+      stream.patchElements(await (<ArticlesList events={articles} />));
     } catch (error) {
       console.error("Error loading articles:", error);
       const errorHtml = await (
-        <div class="error-message">
+        <div id="articles" class="error-message">
           Error loading articles. Please try again.
         </div>
       );
-      stream.patchElements(errorHtml, { selector: "#articles-content" });
+      stream.patchElements(errorHtml);
     }
   },
 });
 
-const articles = page(({ req, mutations }) => {
+const ArticlesHome = page(({ req, mutations }) => {
   const config = getConfig();
   const hasAccount = !!config.account;
 
@@ -273,10 +280,7 @@ const articles = page(({ req, mutations }) => {
         <Navbar title="Articles" back="/" />
         <div class="articles-container">
           <p class="articles-subtitle">Long-form content from your contacts</p>
-          <div
-            id="articles-content"
-            data-on-load={mutations?.anchors.loadArticles()}
-          >
+          <div id="articles" data-on-load={mutations?.anchors.loadArticles()}>
             <div class="loading-message">Loading articles...</div>
           </div>
         </div>
@@ -285,6 +289,4 @@ const articles = page(({ req, mutations }) => {
   );
 }, articlesMutations);
 
-export default {
-  "/articles": articles,
-};
+export default ArticlesHome;

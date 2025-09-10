@@ -32,7 +32,13 @@
     "applesauce-core": "^3.1.0",
     "applesauce-loaders": "^3.1.0",
     "applesauce-relay": "^3.1.0",
-    "applesauce-signers": "^3.1.0"
+    "applesauce-signers": "^3.1.0",
+    "rehype-stringify": "^10.0.1",
+    "remark": "^15.0.1",
+    "remark-html": "^16.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "unified": "^11.0.5"
   },
   "packageManager": "pnpm@9.15.6+sha512.139cab068fdf0b751268179ac5f909b5be72afb4a75c513d1905d151befc8977b593d3cf8671ed83d4d6637c5c94b98ffbce108125de4a5a27a31233601a99de"
 }
