@@ -9,7 +9,9 @@ import { NostrConnectSigner } from "applesauce-signers";
 import { kinds } from "nostr-tools";
 import { map } from "rxjs";
 
-import config$, { configValue } from "./config";
+import { mergeRelaySets } from "applesauce-core/helpers";
+import { LOCAL_RELAY } from "../env";
+import config$ from "./config";
 
 export const eventStore = new EventStore();
 export const pool = new RelayPool();
@@ -18,19 +20,25 @@ export const pool = new RelayPool();
 NostrConnectSigner.subscriptionMethod = pool.subscription.bind(pool);
 NostrConnectSigner.publishMethod = pool.publish.bind(pool);
 
-const lookupRelays = config$.pipe(map((c) => c.lookupRelays));
+const extraRelays = config$.pipe(
+  map((c) => mergeRelaySets(c.extraRelays, LOCAL_RELAY)),
+);
+const lookupRelays = config$.pipe(
+  map((c) => mergeRelaySets(c.lookupRelays, LOCAL_RELAY)),
+);
+
 export const addressLoader = createAddressLoader(pool, {
   lookupRelays,
-  extraRelays: configValue("extraRelays"),
+  extraRelays,
 });
 export const eventLoader = createEventLoader(pool, {
-  extraRelays: configValue("extraRelays"),
+  extraRelays,
 });
 
 export const listsLoader = createUserListsLoader(pool, {
   eventStore,
   kinds: [kinds.CommunitiesList, kinds.Followsets],
-  extraRelays: configValue("extraRelays"),
+  extraRelays,
 });
 
 // Setup loaders on event store

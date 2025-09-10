@@ -3,7 +3,7 @@ import { BackIcon } from "./icons";
 
 const styles = css`
   body {
-    padding-top: 80px;
+    padding-top: 50px;
   }
 
   .kindle-navbar {
@@ -47,7 +47,6 @@ const styles = css`
     display: table-cell;
     vertical-align: middle;
     height: 40px;
-    padding: 0 50px;
   }
   .kindle-navbar-content > div:last-child {
     position: absolute;

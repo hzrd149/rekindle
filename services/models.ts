@@ -6,6 +6,7 @@ import { NostrConnectAccount } from "applesauce-accounts/accounts";
 import { shareAndHold } from "../helpers/operators";
 import { configValue } from "./config";
 import { eventStore } from "./nostr";
+import { LOCAL_RELAY } from "../env";
 
 const log = logger.extend("models");
 
@@ -39,7 +40,8 @@ export const mailboxes$ = combineLatest([
   configValue("lookupRelays"),
 ]).pipe(
   defined(),
-  switchMap(([account, relays]) => {
+  switchMap(([account, lookupRelays]) => {
+    const relays = mergeRelaySets(lookupRelays, LOCAL_RELAY);
     log("Getting mailboxes", { account, relays });
     return eventStore.mailboxes({ pubkey: account.pubkey, relays });
   }),
@@ -57,11 +59,16 @@ export const contacts$ = combineLatest([
   mailboxes$,
   configValue("lookupRelays"),
 ]).pipe(
-  switchMap(([account, mailboxes, relays]) => {
+  switchMap(([account, mailboxes, lookupRelays]) => {
+    const relays = mergeRelaySets(
+      mailboxes?.outboxes,
+      lookupRelays,
+      LOCAL_RELAY,
+    );
     log("Getting contacts", { account, mailboxes, relays });
     return eventStore.contacts({
       pubkey: account.pubkey,
-      relays: mergeRelaySets(mailboxes?.outboxes, relays),
+      relays,
     });
   }),
   tap((contacts) => log(`Found ${contacts.length} contacts`)),

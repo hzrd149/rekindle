@@ -2,7 +2,7 @@ import { serve } from "bun";
 
 import articlesRoutes from "./pages/articles";
 import homeRoutes from "./pages/index";
-import settingsRoutes from "./pages/settings";
+import settingsRoutes from "./pages/settings/index";
 import signinRoutes from "./pages/signin";
 
 const server = serve({
