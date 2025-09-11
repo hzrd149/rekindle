@@ -6,6 +6,8 @@ const styles = css`
     flex-direction: column;
     padding: 0;
     overflow-x: hidden;
+    max-width: 800px;
+    margin: 0 auto;
   }
   .nav-list {
     list-style: none;
@@ -29,7 +31,6 @@ const styles = css`
     font-weight: 500;
     border: none;
     background: white;
-    width: 100%;
     text-align: left;
     cursor: pointer;
     transition: background-color 0.2s ease;

@@ -1,14 +1,15 @@
-import { nip19 } from "nostr-tools";
-import { type NostrEvent } from "nostr-tools";
-import { firstValueFrom } from "rxjs";
+import { nip19, type NostrEvent } from "nostr-tools";
 import { remark } from "remark";
 import html from "remark-html";
+import { firstValueFrom } from "rxjs";
 
-import { getArticleTitle, getArticleSummary } from "applesauce-core/helpers";
+import { defined } from "applesauce-core";
+import { getArticleSummary, getArticleTitle } from "applesauce-core/helpers";
 import Document from "../../components/Document";
 import Navbar from "../../components/Navbar";
+import { UserName } from "../../components/UserName";
 import { css } from "../../helpers/css";
-import { createMutations, page } from "../../helpers/mutations";
+import { page } from "../../helpers/mutations";
 import { eventStore } from "../../services/nostr";
 
 const articleStyles = css`
@@ -157,9 +158,6 @@ async function ArticleView({ event }: { event: NostrEvent }) {
     .filter((t: string[]) => t[0] === "t")
     .map((t: string[]) => t[1]);
 
-  // Format author pubkey (show first 8 chars)
-  const shortAuthor = `${event.pubkey.substring(0, 8)}...`;
-
   // Use published_at if available, otherwise use created_at
   const displayDate = publishedAt
     ? formatDate(publishedAt)
@@ -175,8 +173,8 @@ async function ArticleView({ event }: { event: NostrEvent }) {
           {title}
         </h1>
         <div class="article-meta">
-          <span class="article-author" safe>
-            {shortAuthor}
+          <span class="article-author">
+            <UserName pubkey={event.pubkey} />
           </span>
           <span class="article-date" safe>
             {displayDate}
@@ -213,11 +211,11 @@ const ArticlePage = page(async ({ req }) => {
     if (decoded.type !== "naddr") throw new Error("Invalid naddr format");
 
     // Load the event using eventStore.addressable
-    const event = await firstValueFrom(eventStore.addressable(decoded.data));
+    const event = await firstValueFrom(
+      eventStore.addressable(decoded.data).pipe(defined()),
+    );
 
-    if (!event) {
-      throw new Error("Article not found");
-    }
+    if (!event) throw new Error("Article not found");
 
     return (
       <Document title={`reKindle - ${getArticleTitle(event) || "Article"}`}>

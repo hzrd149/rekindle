@@ -15,7 +15,7 @@ export const pageStyles = css`
     color: black;
   }
   .sections {
-    max-width: 600px;
+    max-width: 800px;
     margin: 0 auto;
     margin-bottom: 40px;
     padding: 0 20px;

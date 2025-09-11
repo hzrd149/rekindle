@@ -55,10 +55,7 @@ function NavigationMenu() {
   );
 }
 
-const home = page(({ req, mutations }) => {
-  const config = getConfig();
-  const hasAccount = !!config.account;
-
+const home = page(() => {
   return (
     <Document title="reKindle - Home">
       <NavigationMenu />

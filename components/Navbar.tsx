@@ -17,7 +17,7 @@ const styles = css`
     z-index: 100;
   }
   .kindle-navbar-content {
-    max-width: 640px;
+    max-width: 800px;
     width: 100%;
     margin: 0 auto;
     position: relative;

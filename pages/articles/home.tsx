@@ -18,8 +18,9 @@ import { css } from "../../helpers/css";
 import { createMutations, page } from "../../helpers/mutations";
 import { shareAndHold } from "../../helpers/operators";
 import { getConfig } from "../../services/config";
-import { contacts$ } from "../../services/models";
+import { articles$, contacts$ } from "../../services/models";
 import { eventStore, pool } from "../../services/nostr";
+import { UserName } from "../../components/UserName";
 
 const articleStyles = css`
   .articles-container {
@@ -114,26 +115,6 @@ const articleStyles = css`
   }
 `;
 
-// Get articles from user's contacts
-const articles$ = contacts$.pipe(
-  switchMap((contacts) => {
-    const config = getConfig();
-    const pubkeys = contacts.map((c) => c.pubkey);
-
-    if (pubkeys.length === 0) return of([]);
-
-    return pool
-      .request(config.extraRelays, {
-        kinds: [kinds.LongFormArticle],
-        authors: pubkeys,
-      })
-      .pipe(mapEventsToStore(eventStore), mapEventsToTimeline());
-  }),
-  throttleTime(1000),
-  mergeWith(NEVER),
-  shareAndHold(),
-);
-
 function formatDate(timestamp: number): string {
   return new Date(timestamp * 1000).toLocaleDateString();
 }
@@ -158,9 +139,6 @@ function ArticleCard({ event }: { event: NostrEvent }) {
   // Use summary if available, otherwise truncate content
   const displaySummary = summary || truncateText(event.content, 200);
 
-  // Format author pubkey (show first 8 chars)
-  const shortAuthor = `${event.pubkey.substring(0, 8)}...`;
-
   // Use published_at if available, otherwise use created_at
   const displayDate = publishedAt
     ? formatDate(publishedAt)
@@ -172,7 +150,6 @@ function ArticleCard({ event }: { event: NostrEvent }) {
     identifier,
     pubkey: event.pubkey,
     kind: event.kind,
-    relays: [], // Could add relays here if needed
   });
 
   return (
@@ -183,8 +160,8 @@ function ArticleCard({ event }: { event: NostrEvent }) {
             {title}
           </h3>
           <div class="article-meta">
-            <span class="article-author" safe>
-              {shortAuthor}
+            <span class="article-author">
+              <UserName pubkey={event.pubkey} />
             </span>
             <span class="article-date" safe>
               {displayDate}
@@ -231,25 +208,7 @@ function ArticlesList({ events }: { events: NostrEvent[] }) {
   );
 }
 
-const articlesMutations = createMutations({
-  loadArticles: async (stream) => {
-    try {
-      const articles = await firstValueFrom(articles$);
-
-      stream.patchElements(await (<ArticlesList events={articles} />));
-    } catch (error) {
-      console.error("Error loading articles:", error);
-      const errorHtml = await (
-        <div id="articles" class="error-message">
-          Error loading articles. Please try again.
-        </div>
-      );
-      stream.patchElements(errorHtml);
-    }
-  },
-});
-
-const ArticlesHome = page(({ req, mutations }) => {
+const ArticlesHome = page(async ({ req }) => {
   const config = getConfig();
   const hasAccount = !!config.account;
 
@@ -273,6 +232,8 @@ const ArticlesHome = page(({ req, mutations }) => {
     );
   }
 
+  const articles = await firstValueFrom(articles$);
+
   return (
     <Document title="reKindle - Articles">
       <>
@@ -280,13 +241,11 @@ const ArticlesHome = page(({ req, mutations }) => {
         <Navbar title="Articles" back="/" />
         <div class="articles-container">
           <p class="articles-subtitle">Long-form content from your contacts</p>
-          <div id="articles" data-on-load={mutations?.anchors.loadArticles()}>
-            <div class="loading-message">Loading articles...</div>
-          </div>
+          <ArticlesList events={articles} />
         </div>
       </>
     </Document>
   );
-}, articlesMutations);
+});
 
 export default ArticlesHome;

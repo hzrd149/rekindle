@@ -70,3 +70,15 @@ Why SSE navigation fails:
 - Timing issues with stream buffering and async processing
 
 **Rule: Use SSE for DOM updates, use client-side JS for navigation**
+
+## Mutations
+
+Mutations for are async operations that the client can call in order to perform an action. they should not be used for data fetching.
+
+Mutations receive a stream interface that they can use to update the DOM and signals.
+
+- `stream.patchElements` Updates the DOM based on the elements `id`
+- `stream.patchSignals` Updates signals on the client
+- `stream.executeScript` Executes JS on the client
+
+Mutations should be unique to each page and should be written in the same file as the page.

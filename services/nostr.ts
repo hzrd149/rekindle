@@ -20,25 +20,29 @@ export const pool = new RelayPool();
 NostrConnectSigner.subscriptionMethod = pool.subscription.bind(pool);
 NostrConnectSigner.publishMethod = pool.publish.bind(pool);
 
-const extraRelays = config$.pipe(
-  map((c) => mergeRelaySets(c.extraRelays, LOCAL_RELAY)),
+export const extraRelays$ = config$.pipe(
+  map((c) =>
+    mergeRelaySets(c.extraRelays, LOCAL_RELAY ? [LOCAL_RELAY] : undefined),
+  ),
 );
-const lookupRelays = config$.pipe(
-  map((c) => mergeRelaySets(c.lookupRelays, LOCAL_RELAY)),
+export const lookupRelays$ = config$.pipe(
+  map((c) =>
+    mergeRelaySets(c.lookupRelays, LOCAL_RELAY ? [LOCAL_RELAY] : undefined),
+  ),
 );
 
 export const addressLoader = createAddressLoader(pool, {
-  lookupRelays,
-  extraRelays,
+  lookupRelays: lookupRelays$,
+  extraRelays: extraRelays$,
 });
 export const eventLoader = createEventLoader(pool, {
-  extraRelays,
+  extraRelays: extraRelays$,
 });
 
 export const listsLoader = createUserListsLoader(pool, {
   eventStore,
   kinds: [kinds.CommunitiesList, kinds.Followsets],
-  extraRelays,
+  extraRelays: extraRelays$,
 });
 
 // Setup loaders on event store

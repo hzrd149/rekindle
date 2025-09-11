@@ -1,14 +1,25 @@
-import { defined, logger } from "applesauce-core";
+import {
+  defined,
+  mapEventsToStore,
+  mapEventsToTimeline,
+} from "applesauce-core";
 import { mergeRelaySets } from "applesauce-core/helpers";
-import { BehaviorSubject, combineLatest, switchMap, tap } from "rxjs";
+import { kinds } from "nostr-tools";
+import {
+  BehaviorSubject,
+  combineLatest,
+  debounceTime,
+  lastValueFrom,
+  of,
+  skip,
+  switchMap,
+  tap,
+} from "rxjs";
 
 import { NostrConnectAccount } from "applesauce-accounts/accounts";
 import { shareAndHold } from "../helpers/operators";
 import { configValue } from "./config";
-import { eventStore } from "./nostr";
-import { LOCAL_RELAY } from "../env";
-
-const log = logger.extend("models");
+import { eventStore, extraRelays$, lookupRelays$, pool } from "./nostr";
 
 /** An observable of the users signer */
 export const account$ = new BehaviorSubject<NostrConnectAccount<any> | null>(
@@ -22,7 +33,7 @@ configValue("account")
     if (!signer) return;
     if (signer.id === account$.value?.id) return;
 
-    log("Restoring signer", { pubkey: signer.pubkey });
+    console.log("Restoring signer", { pubkey: signer.pubkey });
 
     // Only support nostr-connect
     switch (signer.type) {
@@ -30,23 +41,23 @@ configValue("account")
         account$.next(NostrConnectAccount.fromJSON(signer));
         break;
       default:
-        log("Unsupported signer type", { type: signer.type });
+        console.log("Unsupported signer type", { type: signer.type });
     }
   });
 
 /** The users inbox and outbox relays */
 export const mailboxes$ = combineLatest([
   account$.pipe(defined()),
-  configValue("lookupRelays"),
+  lookupRelays$,
 ]).pipe(
   defined(),
-  switchMap(([account, lookupRelays]) => {
-    const relays = mergeRelaySets(lookupRelays, LOCAL_RELAY);
-    log("Getting mailboxes", { account, relays });
+  switchMap(([account, relays]) => {
+    console.log("Getting mailboxes", { pubkey: account.pubkey, relays });
+
     return eventStore.mailboxes({ pubkey: account.pubkey, relays });
   }),
   tap((mailboxes) =>
-    log(
+    console.log(
       `Found ${mailboxes?.inboxes.length} inboxes and ${mailboxes?.outboxes.length} outboxes`,
     ),
   ),
@@ -57,20 +68,44 @@ export const mailboxes$ = combineLatest([
 export const contacts$ = combineLatest([
   account$.pipe(defined()),
   mailboxes$,
-  configValue("lookupRelays"),
+  lookupRelays$,
 ]).pipe(
   switchMap(([account, mailboxes, lookupRelays]) => {
-    const relays = mergeRelaySets(
-      mailboxes?.outboxes,
-      lookupRelays,
-      LOCAL_RELAY,
-    );
-    log("Getting contacts", { account, mailboxes, relays });
+    const relays = mergeRelaySets(mailboxes?.outboxes, lookupRelays);
+    console.log("Getting contacts", {
+      pubkey: account.pubkey,
+      relays,
+    });
+
     return eventStore.contacts({
       pubkey: account.pubkey,
       relays,
     });
   }),
-  tap((contacts) => log(`Found ${contacts.length} contacts`)),
+  tap((contacts) => console.log(`Found ${contacts.length} contacts`)),
+  shareAndHold(),
+);
+
+// Get articles from user's contacts
+export const articles$ = combineLatest([
+  contacts$.pipe(defined()),
+  extraRelays$,
+]).pipe(
+  switchMap(([contacts, extraRelays]) => {
+    const pubkeys = contacts.map((c) => c.pubkey);
+    if (pubkeys.length === 0) return of([]);
+
+    return lastValueFrom(
+      pool
+        .request(extraRelays, {
+          kinds: [kinds.LongFormArticle],
+          authors: pubkeys,
+        })
+        .pipe(mapEventsToStore(eventStore), mapEventsToTimeline()),
+    );
+  }),
+  tap((articles) => {
+    console.log(`Found ${articles.length} articles`);
+  }),
   shareAndHold(),
 );
